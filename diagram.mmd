@@ -1,0 +1,54 @@
+erDiagram
+    %% 1. 项目信息表 (完整字段)
+    PROJECT_INFO {
+        BIGINT project_id PK "项目id"
+        VARCHAR_100 project_name "项目名称"
+        VARCHAR_50 project_code UK "项目代号"
+        VARCHAR_100 manager "负责人"
+        VARCHAR_100 department "部门"
+        VARCHAR_50 project_scale "项目规模(ENUM)"
+        VARCHAR_50 project_level "项目等级(ENUM)"
+        DATE start_date "开始时间"
+        DATE end_date "结束时间"
+    }
+
+    %% 2. 目录表
+    DIRECTORIES {
+        BIGINT directory_id PK "目录id"
+        BIGINT project_id FK "项目id"
+        VARCHAR_1024 directory_path "目录路径"
+    }
+
+    %% 3. 文档表
+    DOCUMENTS {
+        BIGINT document_id PK "文档id"
+        BIGINT project_id FK "项目id"
+        VARCHAR_255 document_name "文档名"
+        JSONB document_properties "文档属性"
+        VARCHAR_100 file_prefix "文件前缀"
+        BIGINT directory_id FK "目录id"
+    }
+
+    %% 4. 对象表
+    OBJECTS {
+        BIGINT object_id PK "对象id"
+        BIGINT project_id FK "项目id"
+        BIGINT document_id FK "文档id"
+        BIGINT parent_object_id FK "父对象id"
+        INT child_order "子元素序号"
+        VARCHAR_64 object_type "对象类型"
+        TEXT object_content "对象内容"
+        VARCHAR_50 version "版本号"
+        JSONB object_properties "对象属性"
+    }
+
+    %% 关系定义
+    PROJECT_INFO ||--o{ DIRECTORIES : "1:N (拥有)"
+    PROJECT_INFO ||--o{ DOCUMENTS : "1:N (拥有)"
+    PROJECT_INFO ||--o{ OBJECTS : "1:N (拥有)"
+    
+    DIRECTORIES ||--o{ DOCUMENTS : "1:N (归属)"
+    
+    DOCUMENTS ||--o{ OBJECTS : "1:N (组成)"
+    
+    OBJECTS |o--o{ OBJECTS : "1:N (嵌套)"

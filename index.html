@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ER Diagram Viewer</title>
+    <style>
+        /* 1. 页面重置：占满全屏，无滚动条 */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #f4f4f4;
+        }
+
+        /* 2. 容器：Flex布局居中 */
+        #diagram-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 3. SVG 强制适配：不限制最大宽度，强制宽高100%以触发viewBox缩放 */
+        #diagram-container svg {
+            width: 100% !important;
+            height: 100% !important;
+            max-width: none !important;
+        }
+
+        /* 错误信息样式 */
+        #error-msg {
+            color: red;
+            font-family: sans-serif;
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="error-msg"></div>
+    <div id="diagram-container">正在加载图表...</div>
+
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+
+        // 初始化 Mermaid
+        mermaid.initialize({
+            startOnLoad: false, // 我们手动渲染
+            theme: 'base',
+            themeVariables: {
+                primaryColor: '#dbeafe',
+                primaryBorderColor: '#2563eb',
+                primaryTextColor: '#000000',
+                lineColor: '#333333'
+            },
+            er: {
+                useMaxWidth: false // 关键设置：允许图表无限宽
+            }
+        });
+
+        async function loadAndRender() {
+            const container = document.getElementById('diagram-container');
+            const errorDiv = document.getElementById('error-msg');
+
+            try {
+                // 1. Fetch 读取外部文件
+                const response = await fetch('./diagram.mmd');
+                
+                if (!response.ok) {
+                    throw new Error(`无法读取文件 (Status: ${response.status})。请确保你正在使用本地服务器(localhost)运行此页面，而不是直接双击文件。`);
+                }
+
+                const graphDefinition = await response.text();
+
+                // 2. 清空容器
+                container.innerHTML = '';
+
+                // 3. 渲染图表
+                // 使用 mermaid.render 生成 SVG 字符串
+                const { svg } = await mermaid.render('mermaid-svg-id', graphDefinition);
+                
+                // 4. 插入 DOM
+                container.innerHTML = svg;
+
+            } catch (error) {
+                console.error(error);
+                container.style.display = 'none';
+                errorDiv.style.display = 'block';
+                errorDiv.innerHTML = `
+                    <h3>渲染失败</h3>
+                    <p>${error.message}</p>
+                    <p>提示：由于浏览器 CORS 安全策略，fetch 无法直接读取本地文件。</p>
+                    <p><b>解决方法：</b>在 VS Code 中安装 "Live Server" 插件，右键 index.html 选择 "Open with Live Server"。</p>
+                `;
+            }
+        }
+
+        // 执行加载
+        loadAndRender();
+    </script>
+
+</body>
+</html>
