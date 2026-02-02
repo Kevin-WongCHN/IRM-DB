@@ -42,6 +42,45 @@ erDiagram
         JSONB object_properties "对象属性"
     }
 
+    %% 5. 检查项目表
+    review_checklist_templates {
+        BIGINT checklist_id PK "检查项id"
+        INT item_order "项顺序"
+        TEXT zh_content "中文内容"
+        TEXT en_content "英文内容"
+        BOOLEAN is_required "是否必填"
+        TIMESTAMP created_at "创建时间"
+    }
+
+    %% 6. 在线评审表
+    requirement_reviews {
+        BIGINT review_id PK "评审id"
+        BIGINT project_id FK "项目id"
+        BIGINT document_id FK "文档id"
+        VARCHAR_255 requirement_id "需求id"
+        VARCHAR_255 reviewer_id "评审人id"
+        VARCHAR_20 overall_status "总体状态"
+        VARCHAR_20 review_result "评审结果"
+        INT pass_count "通过数"
+        INT fail_count "未通过数"
+        TIMESTAMP reviewed_at "评审时间"
+        TIMESTAMP created_at "创建时间"
+        TIMESTAMP updated_at "更新时间"
+    }
+
+    %% 7. 在线评审结果表
+    review_item_results {
+        BIGINT result_id PK "结果id"
+        BIGINT review_id FK "评审id"
+        BIGINT project_id FK "项目id"
+        BIGINT document_id FK "文档id"
+        VARCHAR_255 requirement_id "需求id"
+        BIGINT checklist_id FK "检查项id"
+        VARCHAR_20 status "状态"
+        TIMESTAMP reviewed_at "评审时间"
+        TIMESTAMP created_at "创建时间"
+    }
+
     %% 关系定义
     PROJECT_INFO ||--o{ DIRECTORIES : "1:N (拥有)"
     PROJECT_INFO ||--o{ DOCUMENTS : "1:N (拥有)"
@@ -52,3 +91,11 @@ erDiagram
     DOCUMENTS ||--o{ OBJECTS : "1:N (组成)"
     
     OBJECTS |o--o{ OBJECTS : "1:N (嵌套)"
+    
+    review_checklist_templates ||--o{ review_item_results : "1:N (模板项)"
+    requirement_reviews ||--o{ review_item_results : "1:N (评审结果)"
+    
+    PROJECT_INFO ||--o{ requirement_reviews : "1:N (项目评审)"
+    DOCUMENTS ||--o{ requirement_reviews : "1:N (文档评审)"
+    PROJECT_INFO ||--o{ review_item_results : "1:N (项目评审项)"
+    DOCUMENTS ||--o{ review_item_results : "1:N (文档评审项)"
