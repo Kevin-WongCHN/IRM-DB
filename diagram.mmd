@@ -52,3 +52,108 @@ erDiagram
     DOCUMENTS ||--o{ OBJECTS : "1:N (组成)"
     
     OBJECTS |o--o{ OBJECTS : "1:N (嵌套)"
+
+    %% ========================================================================
+    %% 需求确认与验证模块 (Verification & Confirmation)
+    %% ========================================================================
+
+    %% 5. 确认/验证申请表
+    VERIFICATION_REQUESTS {
+        BIGINT request_id PK "申请单ID"
+        VARCHAR_50 request_number UK "申请编号(P00013-ReqCheck/ReqChVal-1)"
+        BIGINT project_id FK "项目ID"
+        BIGINT document_id FK "文档ID"
+        VARCHAR_100 request_name "申请名称"
+        VARCHAR_20 request_type "类型(confirmation/verification)"
+        CHAR_1 dal_level "DAL等级(A/B/C/D/E)"
+        VARCHAR_20 status "状态(draft/pending/approved/rejected)"
+        VARCHAR_100 owner_name "确认/验证人"
+        VARCHAR_50 method "确认/验证方法"
+        TEXT description "描述"
+        TEXT summary_conclusion "验证结论"
+        TIMESTAMP created_at "创建时间"
+        TIMESTAMP updated_at "更新时间"
+    }
+
+    %% 6. 确认/验证申请关联对象表 (多对多中间表)
+    VERIFICATION_REQUEST_OBJECTS {
+        BIGINT id PK "主键ID"
+        BIGINT request_id FK "申请单ID"
+        BIGINT object_id FK "需求对象ID"
+        VARCHAR_255 note "备注"
+        TIMESTAMP created_at "创建时间"
+    }
+
+    %% 7. 评审单表
+    VERIFICATION_REVIEWS {
+        BIGINT review_id PK "评审单ID"
+        VARCHAR_50 review_number UK "评审编号(P00013-ReqCheckReview/ReqChValReview-1)"
+        BIGINT request_id FK "关联申请单ID"
+        BIGINT project_id FK "项目ID"
+        BIGINT document_id FK "文档ID"
+        VARCHAR_100 review_name "评审名称"
+        TEXT description "评审描述"
+        VARCHAR_100 manager_name "需求主管"
+        VARCHAR_255 reviewers "评审人员"
+        VARCHAR_20 review_result "评审结果(PASS/FAIL/REVISE)"
+        CHAR_1 dal_level "DAL等级"
+        TIMESTAMP deadline "截止时间"
+        TIMESTAMP reviewed_at "评审完成时间"
+        TIMESTAMP created_at "创建时间"
+        TIMESTAMP updated_at "更新时间"
+    }
+
+    %% 8. 评审单关联对象表 (多对多中间表)
+    VERIFICATION_REVIEW_OBJECTS {
+        BIGINT id PK "主键ID"
+        BIGINT review_id FK "评审单ID"
+        BIGINT object_id FK "需求对象ID"
+        TIMESTAMP created_at "创建时间"
+    }
+
+    %% ========================================================================
+    %% 变更管理模块 (Requirement Change)
+    %% ========================================================================
+
+    %% 9. 变更申请表 (CR)
+    REQUIREMENT_CHANGE_REQUESTS {
+        BIGINT change_id PK "变更ID"
+        VARCHAR_50 change_number UK "变更编号(P00013-CR-1)"
+        BIGINT project_id FK "项目ID"
+        BIGINT document_id FK "文档ID"
+        VARCHAR_100 change_name "变更名称"
+        TEXT change_reason "变更理由"
+        TEXT change_description "变更描述"
+        VARCHAR_100 executor_name "执行人"
+        TIMESTAMP execution_time "执行时间"
+        VARCHAR_20 status "状态(pending/processing/completed)"
+        JSONB baseline_items "基线项列表(快照)"
+        TIMESTAMP created_at "创建时间"
+        TIMESTAMP updated_at "更新时间"
+    }
+
+    %% 10. 变更影响范围表 (多对多中间表)
+    REQUIREMENT_CHANGE_OBJECTS {
+        BIGINT id PK "主键ID"
+        BIGINT change_id FK "变更ID"
+        BIGINT object_id FK "需求对象ID"
+        VARCHAR_20 status "条目状态(已生效/待处理)"
+        TIMESTAMP created_at "创建时间"
+    }
+
+    %% 关系定义补充
+    PROJECT_INFO ||--o{ VERIFICATION_REQUESTS : "1:N"
+    DOCUMENTS ||--o{ VERIFICATION_REQUESTS : "1:N"
+    
+    VERIFICATION_REQUESTS ||--o{ VERIFICATION_REQUEST_OBJECTS : "1:N"
+    OBJECTS ||--o{ VERIFICATION_REQUEST_OBJECTS : "1:N"
+
+    VERIFICATION_REQUESTS ||--o{ VERIFICATION_REVIEWS : "1:N (包含)"
+    VERIFICATION_REVIEWS ||--o{ VERIFICATION_REVIEW_OBJECTS : "1:N"
+    OBJECTS ||--o{ VERIFICATION_REVIEW_OBJECTS : "1:N"
+
+    PROJECT_INFO ||--o{ REQUIREMENT_CHANGE_REQUESTS : "1:N"
+    DOCUMENTS ||--o{ REQUIREMENT_CHANGE_REQUESTS : "1:N"
+    
+    REQUIREMENT_CHANGE_REQUESTS ||--o{ REQUIREMENT_CHANGE_OBJECTS : "1:N"
+    OBJECTS ||--o{ REQUIREMENT_CHANGE_OBJECTS : "1:N"
